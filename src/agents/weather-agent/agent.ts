@@ -2,6 +2,7 @@ import { openai } from "@ai-sdk/openai";
 import 'dotenv/config';
 import { generateText, ModelMessage, stepCountIs, streamText, tool } from "ai";
 import { getWeather } from "./tools/getWeather";
+import { ChatAgent } from "../../chat";
 
 const model = openai('gpt-4o-mini');
 
@@ -15,19 +16,22 @@ When asked about weather, you MUST:
 Example: "The weather in Tokyo is 25°C and sunny! It's a beautiful day."
 `
 
-export const weatherAgent = async (prompt: string, messages: ModelMessage[]) => {
+export const weatherAgent: ChatAgent = {
+    name: "Weather Assistant",
+    description: "A helpful assistant that provides weather information for any location",
 
-    const { text } = await generateText({
-        model,
-        system: systemPrompt,
-        prompt,
-        messages,
-        tools: {
-            getWeather,
-        },
-        stopWhen: stepCountIs(5)
-    });
+    execute: async (prompt: string, messages: ModelMessage[]) => {
+        const { text } = await generateText({
+            model,
+            system: systemPrompt,
+            messages,
+            tools: {
+                getWeather,
+            },
+            stopWhen: stepCountIs(5)
+        });
 
-    return text;
-}
+        return text;
+    }
+};
 
